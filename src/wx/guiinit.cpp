@@ -1718,6 +1718,15 @@ bool MainFrame::BindControls()
         // save all menu items in the command table
         for (cmditem& cmd_item : cmdtab) {
             wxMenuItem* mi = cmd_item.mi = XRCITEM_I(cmd_item.cmd_id);
+#ifndef FFBGM_SOUND_LAB
+            // ff-audio1x: sound classification only in the "1x Lab" build
+            if (cmd_item.cmd_id == XRCID("FfbgmSoundCatalog")) {
+                if (mi)
+                    mi->GetMenu()->Remove(mi);
+                cmd_item.mi = NULL;
+                continue;
+            }
+#endif
 // remove unsupported commands first
 #ifdef NO_FFMPEG
 

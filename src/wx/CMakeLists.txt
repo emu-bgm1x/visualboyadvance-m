@@ -416,6 +416,33 @@ endif()
 
 target_sources(visualboyadvance-m PRIVATE ${VBAM_WX_COMMON} ${VBAM_ICON_PATH})
 
+# ff-bgm1x: keep BGM and sound effects at 1x speed while fast forwarding
+# (GBA: MP2K player, GB/GBC: own player of a 2nd-generation GB sound engine)
+target_sources(visualboyadvance-m PRIVATE
+    ffbgm/bgm_mirror.cpp
+    ffbgm/mp2k_engine.cpp
+    ffbgm/rom.cpp
+    ffbgm/gb_driver_bgm.cpp
+    ffbgm/gb_driver_generic.cpp
+    ffbgm/gb_shadow_cpu.cpp
+    ffbgm/gsc_player.cpp
+    ffbgm/vbam_bgm.cpp
+)
+# ff-audio1x: sound classification (catalog, dialog) only in the "1x Lab" build
+option(FFBGM_SOUND_LAB "ff-audio1x: build sound classification (1x Lab)" OFF)
+if(FFBGM_SOUND_LAB)
+    target_sources(visualboyadvance-m PRIVATE ffbgm/sound_catalog.cpp ffbgm/sound_dialog.cpp)
+    target_compile_definitions(visualboyadvance-m PRIVATE FFBGM_SOUND_LAB)
+endif()
+# ff-bgm1x 파일의 한글 문자열을 UTF-8 그대로 쓰게 한다 (소리 분류 창의 글자)
+if(MSVC)
+    set_source_files_properties(
+        ffbgm/bgm_mirror.cpp ffbgm/gb_driver_bgm.cpp ffbgm/vbam_bgm.cpp
+        ffbgm/gb_driver_generic.cpp ffbgm/gb_shadow_cpu.cpp
+        ffbgm/sound_catalog.cpp ffbgm/sound_dialog.cpp
+        PROPERTIES COMPILE_OPTIONS "/utf-8")
+endif()
+
 if(ENABLE_SDL3)
     target_include_directories(visualboyadvance-m PRIVATE ${SDL3_INCLUDE_DIRS})
 else()
